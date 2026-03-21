@@ -1,0 +1,6 @@
+.env
+traefik/certs/
+traefik/logs/
+evidence/screenshots/
+evidence/logs/
+*.log
