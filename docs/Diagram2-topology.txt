@@ -1,0 +1,12 @@
+Container Topology:
+
+Frontend Net: Traefik <--> CrowdSec <--> Bouncer <--> Keycloak
+                           |
+Backend Net: Keycloak <--> Whoami
+ |
+Monitoring Net: Dozzle, Grafana, Prometheus (Traefik metrics)
+
+Exposed: 80/443 -> Traefik only
+IAM: Keycloak between ingress and app
+Logs/Metrics: Monitoring net isolated
+
