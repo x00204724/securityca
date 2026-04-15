@@ -35,19 +35,104 @@ Authentication and authorisation are handled centrally by Keycloak, which implem
 **Figure 1: System Context and Trust Boundaries**
 
 ```
-[Contents of Diagram1-context.txt]
++------------------------------------------------------+
+|                 INTERNET (UNTRUSTED)                 |
++---------------------------+--------------------------+
+                            |
+                            v
++------------------------------------------------------+
+|              CLOUDFLARE TUNNEL (OUTBOUND)            |
++---------------------------+--------------------------+
+                            |
+                            v
++======================================================+
+|               TRUST BOUNDARY 1: VM HOST              |
+|                                                      |
+|  +------------------------------------------------+  |
+|  |                UFW FIREWALL                    |  |
+|  |            (Only ports 80 / 443)              |  |
+|  +----------------------+-------------------------+  |
+|                         |                            |
+|                         v                            |
+|                +-------------------+                 |
+|                |     TRAEFIK       |                 |
+|                |  (Frontend Proxy) |                 |
+|                +---------+---------+                 |
+|                          |                           |
+|        +-----------------+------------------+       |
+|        |                                    |       |
+|        v                                    v       |
+| +-------------------+            +----------------+ |
+| |     KEYCLOAK      |            |   WHOAMI APP   | |
+| | (Auth Provider)   |            | (Protected)    | |
+| +---------+---------+            +----------------+ |
+|           |                                       |
++===========|=======================================+
+            |
+            v
++======================================================+
+|          TRUST BOUNDARY 3: MONITORING NET            |
+|                                                      |
+|   +-----------+   +--------------+   +------------+  |
+|   |  DOZZLE   |   | PROMETHEUS   |   | GRAFANA    |  |
+|   | (Logs)    |   | (Metrics)    |   | (Dashboards)| |
+|   +-----------+   +--------------+   +------------+  |
+|                                                      |
++======================================================+
 ```
 
 **Figure 2: Container Topology and Network Segmentation (Frontend & Backend)**
 
 ```
-[Contents of Diagram2-frontend-backend.txt]
++====================================================================+
+|                         FRONTEND NETWORK                           |
+|                                                                    |
+|   +-----------+      +-----------+      +-----------+              |
+|   |  TRAEFIK  | <--> | CROWDSEC  | <--> | BOUNCER   |              |
+|   | (Ingress) |      | (Security)|      | (Plugin)  |              |
+|   +-----+-----+      +-----+-----+      +-----+-----+              |
+|         |                                  |                       |
++=========|==================================|=======================+
+          |                                  |
+          |                                  v
+          |                         +-------------------+
+          |                         |     KEYCLOAK      |
+          |                         |  (IAM / Auth)     |
+          |                         +---------+---------+
+          |                                   |
+          |                                   v
++=========|==========================================================+
+|                         BACKEND NETWORK                            |
+|                                                                    |
+|                    +---------------------------+                   |
+|                    |        WHOAMI APP        |                   |
+|                    |     (Protected App)      |                   |
+|                    +---------------------------+                   |
+|                                                                    |
+|   Keycloak <----------------------------------> Whoami            |
+|   (Authentication / Token Validation)                              |
++====================================================================+
 ```
 
 **Figure 3: Monitoring Network**
 
 ```
-[Contents of Diagram3-monitoring.txt]
++====================================================================+
+|                      MONITORING NETWORK (ISOLATED)                |
+|                                                                    |
+|   +-----------+      +--------------+      +------------+         |
+|   |  DOZZLE   |      | PROMETHEUS   |      | GRAFANA    |         |
+|   | (Logs)    |      | (Metrics)    |      | (Dashboards)|        |
+|   +-----------+      +--------------+      +------------+         |
+|                                                                    |
+|   (Traefik metrics scraped into Prometheus)                        |
++====================================================================+
+
+EXPOSURE MODEL:
+- Public Internet → 80/443 ONLY → Traefik
+- No direct access to Keycloak / Whoami / Monitoring
+- IAM enforced via Keycloak between ingress and backend
+- Monitoring network fully isolated from frontend/backend traffic
 ```
 
 ---
