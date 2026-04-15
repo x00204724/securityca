@@ -1,0 +1,16 @@
++====================================================================+
+|                      MONITORING NETWORK (ISOLATED)                |
+|                                                                    |
+|   +-----------+      +--------------+      +------------+         |
+|   |  DOZZLE   |      | PROMETHEUS   |      | GRAFANA    |         |
+|   | (Logs)    |      | (Metrics)    |      | (Dashboards)|        |
+|   +-----------+      +--------------+      +------------+         |
+|                                                                    |
+|   (Traefik metrics scraped into Prometheus)                        |
++====================================================================+
+
+EXPOSURE MODEL:
+- Public Internet → 80/443 ONLY → Traefik
+- No direct access to Keycloak / Whoami / Monitoring
+- IAM enforced via Keycloak between ingress and backend
+- Monitoring network fully isolated from frontend/backend traffic

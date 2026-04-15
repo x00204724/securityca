@@ -3,7 +3,7 @@
 
 **Name:** Annit Maria Binu
 **Student ID:** x00204724
-**Screencast Link:** (Insert OneDrive link here)
+**Screencast Link:** https://your-student-onedrive.sharepoint.com/screencast.mp4  # Update after recording
 **Date:** 27 April 2026
 
 ---
@@ -34,11 +34,21 @@ Authentication and authorisation are handled centrally by Keycloak, which implem
 
 **Figure 1: System Context and Trust Boundaries**
 
-*(Insert Diagram 1 here — Internet → Cloudflare Tunnel → UFW → Traefik → frontend/backend/monitoring networks, with trust boundaries labelled)*
+```
+[Contents of Diagram1-context.txt]
+```
 
-**Figure 2: Container Topology and Network Segmentation**
+**Figure 2: Container Topology and Network Segmentation (Frontend & Backend)**
 
-*(Insert Diagram 2 here — all containers, Docker networks, exposed ports, Keycloak position, CrowdSec, logging/metrics flow)*
+```
+[Contents of Diagram2-frontend-backend.txt]
+```
+
+**Figure 3: Monitoring Network**
+
+```
+[Contents of Diagram3-monitoring.txt]
+```
 
 ---
 

@@ -1,23 +1,44 @@
-System Context Diagram (use draw.io or PlantUML):
-
-Internet (Untrusted)
- |
- v
-Cloudflare Tunnel (Outbound only)
- |
- v
-Trust Boundary 1: VM Host
-UFW Firewall (80/443 only)
- |
- v
-Traefik (frontend net)
- |--- Keycloak (frontend/backend)
- |    |
- |    v
- |  Trust Boundary 2: Backend net
- |  Whoami App (protected)
- |
- v
-Trust Boundary 3: Monitoring net
-Dozzle, Prometheus, Grafana
-
++------------------------------------------------------+
+|                 INTERNET (UNTRUSTED)                 |
++---------------------------+--------------------------+
+                            |
+                            v
++------------------------------------------------------+
+|              CLOUDFLARE TUNNEL (OUTBOUND)            |
++---------------------------+--------------------------+
+                            |
+                            v
++======================================================+
+|               TRUST BOUNDARY 1: VM HOST              |
+|                                                      |
+|  +------------------------------------------------+  |
+|  |                UFW FIREWALL                    |  |
+|  |            (Only ports 80 / 443)              |  |
+|  +----------------------+-------------------------+  |
+|                         |                            |
+|                         v                            |
+|                +-------------------+                 |
+|                |     TRAEFIK       |                 |
+|                |  (Frontend Proxy) |                 |
+|                +---------+---------+                 |
+|                          |                           |
+|        +-----------------+------------------+       |
+|        |                                    |       |
+|        v                                    v       |
+| +-------------------+            +----------------+ |
+| |     KEYCLOAK      |            |   WHOAMI APP   | |
+| | (Auth Provider)   |            | (Protected)    | |
+| +---------+---------+            +----------------+ |
+|           |                                       |
++===========|=======================================+
+            |
+            v
++======================================================+
+|          TRUST BOUNDARY 3: MONITORING NET            |
+|                                                      |
+|   +-----------+   +--------------+   +------------+  |
+|   |  DOZZLE   |   | PROMETHEUS   |   | GRAFANA    |  |
+|   | (Logs)    |   | (Metrics)    |   | (Dashboards)| |
+|   +-----------+   +--------------+   +------------+  |
+|                                                      |
++======================================================+
